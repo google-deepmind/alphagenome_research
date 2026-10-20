@@ -145,7 +145,7 @@ class CalibrationScorer:
             ' calibration scores.'
         )
 
-    predictions = scores.X.transpose()
+    predictions = scores.X.transpose()  # pyrefly: ignore[missing-attribute]
 
     scorer_quantiles = variant_scorer_calibration.quantiles
     quantile_probabilities = variant_scorer_calibration.quantile_probabilities

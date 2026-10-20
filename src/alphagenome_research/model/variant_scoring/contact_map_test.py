@@ -166,7 +166,10 @@ class ContactMapVariantScorerTest(parameterized.TestCase):
         settings=variant_scorers.ContactMapScorer(),
     )
     self.assertIsInstance(finalized_score, anndata.AnnData)
-    np.testing.assert_array_equal(finalized_score.X[0], expected_scores)
+    np.testing.assert_array_equal(
+        # pyrefly: ignore[unsupported-operation]
+        finalized_score.X[0], expected_scores
+    )
     self.assertEqual(finalized_score.n_vars, expected_scores.shape[-1])
 
 

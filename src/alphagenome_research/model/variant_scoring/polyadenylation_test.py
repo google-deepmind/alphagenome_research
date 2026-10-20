@@ -285,7 +285,10 @@ class PolyadenylationTest(parameterized.TestCase):
     )
 
     self.assertIsInstance(finalized_variant, anndata.AnnData)
-    self.assertTrue(finalized_variant.X.flags['C_CONTIGUOUS'])
+    self.assertTrue(
+        # pyrefly: ignore[missing-attribute]
+        finalized_variant.X.flags['C_CONTIGUOUS']
+    )
 
     self.assertLen(finalized_variant.var, expected_scores.shape[-1])
 

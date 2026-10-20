@@ -259,7 +259,9 @@ class GeneIntervalScorerTest(parameterized.TestCase):
     )
 
     self.assertIsInstance(finalized_score, anndata.AnnData)
-    np.testing.assert_array_almost_equal(finalized_score.X, expected_scores)
+    np.testing.assert_array_almost_equal(
+        finalized_score.X, expected_scores  # pyrefly: ignore[bad-argument-type]
+    )
 
 
 if __name__ == '__main__':
