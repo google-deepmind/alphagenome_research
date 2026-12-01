@@ -1,6 +1,6 @@
 [build-system]
 build-backend = 'hatchling.build'
-requires = ['hatchling', 'alphagenome', 'grpcio-tools']
+requires = ['hatchling', 'alphagenome', 'grpcio-tools<=1.80.0']
 
 
 [project]
@@ -49,7 +49,7 @@ dependencies=[
     'optax',
     'orbax-checkpoint',
     'pandas<3', # Pandas 3.0 seems to break compatibility with pyranges.
-    'protobuf',
+    'protobuf>=6.31.1',
     'pyBigWig',
     'pyarrow',
     'pyfaidx',
