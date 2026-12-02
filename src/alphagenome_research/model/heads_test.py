@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import dataclasses
 from typing import Any
 
 from absl.testing import absltest
@@ -663,6 +664,56 @@ class HeadsTest(parameterized.TestCase):
         expected_params_shape,
         expected_output_shape,
     )
+
+  def test_splice_sites_junction_head_mask_excludes_named_padding_tissues(
+      self,
+  ):
+    """A tissue explicitly named 'Padding' must stay out of the loss mask.
+
+    `get_multi_organism_track_mask` used to decide "real tissue" purely from
+    position (`index < num_tissues`), so a per-organism metadata table that
+    itself contains rows named 'Padding' within that range (as the released
+    mouse splice-junction metadata does) was wrongly treated as all real.
+    """
+    organisms = (
+        dna_model.Organism.HOMO_SAPIENS,
+        dna_model.Organism.MUS_MUSCULUS,
+    )
+    # Mouse: 5 real tissues followed by 3 explicitly-named 'Padding' rows,
+    # mirroring the shape of the real release (367 tissues, 277 'Padding').
+    # Human: 4 real tissues, no internal padding rows, and fewer tissues
+    # than mouse so the tail-padding (to max_num_tissues) path is exercised
+    # too.
+    mouse_metadata = pd.DataFrame({
+        'name': [f'tissue_{i}' for i in range(5)] + ['Padding'] * 3,
+    })
+    human_metadata = pd.DataFrame({'name': [f'tissue_{i}' for i in range(4)]})
+    metadata = {
+        dna_model.Organism.MUS_MUSCULUS: dataclasses.replace(
+            get_mock_output_metadata(dna_model.Organism.MUS_MUSCULUS),
+            splice_junctions=mouse_metadata,
+        ),
+        dna_model.Organism.HOMO_SAPIENS: dataclasses.replace(
+            get_mock_output_metadata(dna_model.Organism.HOMO_SAPIENS),
+            splice_junctions=human_metadata,
+        ),
+    }
+    config = heads.get_head_config(heads.HeadName.SPLICE_SITES_JUNCTION)
+    head = heads.create_head(config, metadata)
+    assert isinstance(head, heads.SpliceSitesJunctionHead)
+
+    self.assertEqual(head.max_num_tissues, 8)
+    track_mask = np.asarray(head.get_multi_organism_track_mask())
+
+    mouse_idx = _ORGANSIM_INDEX[dna_model.Organism.MUS_MUSCULUS]
+    human_idx = _ORGANSIM_INDEX[dna_model.Organism.HOMO_SAPIENS]
+    # Mouse: tissues 0-4 real, 5-7 named 'Padding' -> kept = [T]*5 + [F]*3,
+    # doubled for the two strands.
+    expected_mouse = np.array([True] * 5 + [False] * 3 + [True] * 5 + [False] * 3)
+    # Human: tissues 0-3 real, 4-7 beyond its own count -> kept = [T]*4 + [F]*4.
+    expected_human = np.array([True] * 4 + [False] * 4 + [True] * 4 + [False] * 4)
+    np.testing.assert_array_equal(track_mask[mouse_idx], expected_mouse)
+    np.testing.assert_array_equal(track_mask[human_idx], expected_human)
 
   @parameterized.named_parameters(
       dict(testcase_name='with_squashing', apply_squashing=True),
