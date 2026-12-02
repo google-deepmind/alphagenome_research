@@ -1093,7 +1093,17 @@ class SpliceSitesJunctionHead(Head):
     track_masks = []
     for organism in self._metadata:
       num_tissues = self.get_num_tissues(organism)
-      tissue_mask = np.arange(self.max_num_tissues) < num_tissues
+      # `index < num_tissues` alone is not enough: an organism's own tissue
+      # metadata can itself contain rows explicitly named 'Padding' (mouse
+      # has 277 of its 367), which this would wrongly count as real tissues
+      # just because they fall within range. Use the real per-tissue padding
+      # labels (same source the base class uses) and only pad the tail out
+      # to max_num_tissues.
+      real_padding = self._metadata[organism].padding[self._output_type]
+      tissue_mask = np.concatenate([
+          np.logical_not(real_padding),
+          np.zeros(self.max_num_tissues - num_tissues, dtype=bool),
+      ])
       # Repeat the mask for the two strands.
       track_mask = np.concatenate([tissue_mask, tissue_mask])
       track_masks.append(track_mask)
