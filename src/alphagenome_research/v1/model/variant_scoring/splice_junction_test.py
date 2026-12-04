@@ -243,6 +243,58 @@ class SpliceJunctionVariantScorerTest(parameterized.TestCase):
       # junction that has the maximum score.
       self.assertEqual(results.shape, (1, 3))
 
+  def test_finalize_variant_overlapping_junctions_not_contained_in_gene(self):
+    settings = variant_scorers.SpliceJunctionScorer()
+    interval = genome.Interval('chr1', 0, 2048)
+    variant = genome.Variant('chr1', 1500, 'C', 'T', name='var_0')
+    gtf = pd.DataFrame({
+        'Chromosome': ['chr1'],
+        'Start': [1000],
+        'End': [2000],
+        'Strand': ['+'],
+        'Feature': ['gene'],
+        'gene_id': ['G1'],
+        'gene_name': ['gene_1_name'],
+        'gene_type': ['protein_coding'],
+        'transcript_id': [''],
+        'transcript_type': [''],
+        'Score': ['.'],
+        'Frame': ['.'],
+        'Source': ['ENSEMBL'],
+    })
+    track_metadata = _junction_track_metadata()
+    scorer = splice_junction.SpliceJunctionVariantScorer(gtf)
+    _, mask_metadata = scorer.get_masks_and_metadata(
+        interval,
+        variant,
+        track_metadata=dna_output.OutputMetadata(
+            splice_junctions=track_metadata
+        ),
+        settings=settings,
+    )
+    self.assertLen(mask_metadata, 1)
+
+    num_tracks = len(track_metadata) * 2
+    # Junction [901, 1500) overlaps G1 [1000, 2000) on '+' strand, so pyranges
+    # join returns a row, but Start <= Start_b filters it out afterward.
+    splice_site_positions = np.array(
+        [[900], [1500], [900], [1500]], dtype=np.int32
+    )
+    scores = {
+        'delta_counts': np.ones((1, 1, num_tracks), dtype=np.float32),
+        'splice_site_positions': splice_site_positions,
+    }
+    results = scorer.finalize_variant(
+        scores,
+        track_metadata=dna_output.OutputMetadata(
+            splice_junctions=track_metadata
+        ),
+        mask_metadata=mask_metadata,
+        settings=settings,
+    )
+    self.assertIsInstance(results, anndata.AnnData)
+    self.assertEqual(results.shape, (0, 3))
+
 
 if __name__ == '__main__':
   absltest.main()

@@ -292,6 +292,60 @@ class PolyadenylationTest(parameterized.TestCase):
 
     self.assertLen(finalized_variant.var, expected_scores.shape[-1])
 
+  def test_unsorted_pas_gtf_matches_sorted_masks_and_scores(self):
+    variant, interval, gtf, pas_gtf = _load_pas_scoring_inputs()
+    pas_unsorted = pas_gtf.iloc[::-1].reset_index(drop=True)
+
+    settings = variant_scorers.PolyadenylationScorer()
+    sorted_scorer = polyadenylation.PolyadenylationVariantScorer(gtf, pas_gtf)
+    unsorted_scorer = polyadenylation.PolyadenylationVariantScorer(
+        gtf, pas_unsorted
+    )
+
+    sorted_masks, sorted_metadata = sorted_scorer.get_masks_and_metadata(
+        interval,
+        variant,
+        settings=settings,
+        track_metadata=dna_output.OutputMetadata(),
+    )
+    unsorted_masks, unsorted_metadata = unsorted_scorer.get_masks_and_metadata(
+        interval,
+        variant,
+        settings=settings,
+        track_metadata=dna_output.OutputMetadata(),
+    )
+
+    np.testing.assert_array_equal(
+        sorted_masks.pas_mask, unsorted_masks.pas_mask
+    )
+    pd.testing.assert_frame_equal(sorted_metadata, unsorted_metadata)
+
+    ref = jnp.ones((interval.width, 4), dtype=jnp.float32)
+    alt = (
+        jnp.ones((interval.width, 4), dtype=jnp.float32)
+        .at[1500 - interval.start : 1620 - interval.start, :]
+        .set(50.0)
+    )
+    sorted_scores = sorted_scorer.score_variant(
+        {dna_output.OutputType.RNA_SEQ: ref},
+        {dna_output.OutputType.RNA_SEQ: alt},
+        masks=jax.device_put(sorted_masks),
+        settings=settings,
+        interval=interval,
+        variant=variant,
+    )
+    unsorted_scores = unsorted_scorer.score_variant(
+        {dna_output.OutputType.RNA_SEQ: ref},
+        {dna_output.OutputType.RNA_SEQ: alt},
+        masks=jax.device_put(unsorted_masks),
+        settings=settings,
+        interval=interval,
+        variant=variant,
+    )
+    np.testing.assert_allclose(
+        sorted_scores['scores'], unsorted_scores['scores']
+    )
+
 
 if __name__ == '__main__':
   absltest.main()
