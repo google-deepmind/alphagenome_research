@@ -157,8 +157,8 @@ class PolyadenylationVariantScorer(variant_scoring.VariantScorer):
         # Only one PAS site in interval for the gene.
         continue
       else:
-        pas_interval_start = gene_pas['Start'] - interval.start
         gene_pas = gene_pas.sort_values(by='Start')
+        pas_interval_start = gene_pas['Start'] - interval.start
         # Get PAS metadata for gene.
         gene_row_metadata = gene_row.to_dict()
         dist = np.abs(gene_pas['Start'] - variant.position)

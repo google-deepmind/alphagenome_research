@@ -305,6 +305,6 @@ class SpliceJunctionVariantScorer(variant_scoring.VariantScorer):
           (junction_scores['Start'] > junction_scores['Start_b'])
           & (junction_scores['End'] < junction_scores['End_b'])
       ]
-      return _create(junction_scores, mask_metadata, track_metadata)
-    else:
-      return _create_empty(mask_metadata, track_metadata)
+      if not junction_scores.empty:
+        return _create(junction_scores, mask_metadata, track_metadata)
+    return _create_empty(mask_metadata, track_metadata)
