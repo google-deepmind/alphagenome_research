@@ -80,8 +80,8 @@ or higher.
 
 ## Quick start
 
-The easiest way to interact with the AlphaGenome model is using the provided
-[DNA Model class](/src/alphagenome_research/model/dna_model.py). This wraps the core model and provides a
+The easiest way to interact with the AlphaGenome model is using the
+provided [DNA Model class](/src/alphagenome_research/v1/model/dna_model.py). This wraps the core model and provides a
 more intuitive set of functions for creating predictions, scoring variants,
 performing in silico mutagenesis (ISM) and more.
 
@@ -89,7 +89,7 @@ It also provides the following factory functions to create a model instance
 using our pre-trained weights:
 
 ```python
-from alphagenome_research.model import dna_model
+from alphagenome_research.v1.model import dna_model
 
 # To download from Kaggle:
 model = dna_model.create_from_kaggle('all_folds')
@@ -104,7 +104,7 @@ from Kaggle:
 ```python
 from alphagenome.data import genome
 from alphagenome.visualization import plot_components
-from alphagenome_research.model import dna_model
+from alphagenome_research.v1.model import dna_model
 import matplotlib.pyplot as plt
 
 model = dna_model.create_from_kaggle('all_folds')

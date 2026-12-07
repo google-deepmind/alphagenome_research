@@ -27,7 +27,7 @@ _ROOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src')
 # Tuple of proto message definitions to build Python bindings for. Paths must
 # be relative to root directory.
 _ALPHAGENOME_RESEARCH_PROTOS = (
-    'alphagenome_research/protos/calibration_scores.proto',
+    'alphagenome_research/v1/protos/calibration_scores.proto',
 )
 
 
