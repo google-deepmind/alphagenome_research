@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0]
+
+### Added
+
+-   Support for Python 3.14 and corresponding CI presubmit checks.
+-   Activation checkpointing (`hk.remat`) for intermediate AlphaGenome blocks.
+
+### Changed
+
+-   **Breaking:** Restructured `alphagenome_research` into top-level `v1/`
+    (`model`, `io`, `evals`, `finetuning`, `protos`) and `common/` (`genome`,
+    `splicing`, `one_hot_encoder`, `gene_mask_extractor`) subpackages.
+-   Merged stranded tracks for gene-centric variant scores to match default
+    AlphaGenome API behavior.
+-   Modernized `.pylintrc` and updated type annotations.
+
 ## [0.3.0]
 
 ### Added
